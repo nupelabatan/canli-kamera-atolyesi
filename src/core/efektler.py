@@ -46,7 +46,6 @@ class FpsSayaci:
 
     def tik(self, an: float) -> float:
         self.anlar.append(an)
-
         gecen = self.anlar[-1] - self.anlar[0]
 
         return (len(self.anlar) - 1) / gecen if gecen > 0 else 0.0
@@ -57,8 +56,6 @@ class FpsSayaci:
 # ====================================================================
 
 def hazirla(kare: np.ndarray) -> np.ndarray:
-    """Görüntüyü gri tona çevirir ve bulanıklaştırır."""
-
     return F.bulanik(F.gri(kare)[:, :, 0], 3)
 
 
@@ -67,8 +64,6 @@ def hareket_maskesi(
     simdi: np.ndarray,
     esik: int = 15
 ) -> np.ndarray:
-
-    """İki kare arasındaki değişen pikselleri belirler."""
 
     once = once.astype(np.int16)
     simdi = simdi.astype(np.int16)
@@ -79,13 +74,10 @@ def hareket_maskesi(
 
 
 def hareket_orani(maske: np.ndarray) -> float:
-    """Hareket eden piksellerin yüzdesini hesaplar."""
-
     return float(maske.mean() * 100)
 
 
 def hareket_kutusu(maske: np.ndarray, en_az: int = 3):
-    """Hareketli bölgenin sınırlarını belirler."""
 
     satirlar = np.where(
         maske.sum(axis=1) >= en_az
@@ -121,11 +113,8 @@ def cerceve_ciz(
     sonuc = kare.copy()
 
     sonuc[ust:ust + k, sol:sag] = renk
-
     sonuc[max(0, alt - k):alt, sol:sag] = renk
-
     sonuc[ust:alt, sol:sol + k] = renk
-
     sonuc[ust:alt, max(0, sag - k):sag] = renk
 
     return sonuc
@@ -140,8 +129,19 @@ class Alarm:
 
     def guncelle(self, oran: float, an: float) -> bool:
 
-        # Bir sonraki aşamada tamamlanacak.
-        raise NotImplementedError
+        # Hareket oranı yetersizse alarm verme
+        if oran < self.esik_orani:
+            return False
+
+        # Bekleme süresi dolmadıysa alarm verme
+        if self.son is not None:
+            if an - self.son < self.bekleme:
+                return False
+
+        # Alarm oluştur ve zamanı kaydet
+        self.son = an
+
+        return True
 
 
 # ====================================================================
@@ -149,7 +149,6 @@ class Alarm:
 # ====================================================================
 
 def hsv(kare: np.ndarray) -> np.ndarray:
-
     return cv2.cvtColor(kare, cv2.COLOR_RGB2HSV)
 
 
@@ -182,7 +181,6 @@ def renk_maskesi(
 def temizle(maske: np.ndarray, boy: int = 5) -> np.ndarray:
 
     m = maske.astype(np.uint8)
-
     firca = np.ones((boy, boy), np.uint8)
 
     m = cv2.morphologyEx(
