@@ -129,16 +129,13 @@ class Alarm:
 
     def guncelle(self, oran: float, an: float) -> bool:
 
-        # Hareket oranı yetersizse alarm verme
         if oran < self.esik_orani:
             return False
 
-        # Bekleme süresi dolmadıysa alarm verme
         if self.son is not None:
             if an - self.son < self.bekleme:
                 return False
 
-        # Alarm oluştur ve zamanı kaydet
         self.son = an
 
         return True
@@ -174,20 +171,42 @@ def renk_maskesi(
     en_az_v: int = 40
 ) -> np.ndarray:
 
-    # ADIM 4'te tamamlanacak.
-    raise NotImplementedError
+    # Görüntüyü HSV renk uzayına dönüştür
+    h, s, v = cv2.split(hsv(kare))
+
+    # Seçilen renk ile piksel arasındaki fark
+    fark = np.abs(h.astype(np.int16) - ton)
+
+    # HSV renk çemberini dikkate al
+    fark = np.minimum(fark, 180 - fark)
+
+    # Renk, doygunluk ve parlaklık kontrolü
+    maske = (
+        (fark <= tolerans)
+        & (s >= en_az_s)
+        & (v >= en_az_v)
+    )
+
+    return maske
 
 
 def temizle(maske: np.ndarray, boy: int = 5) -> np.ndarray:
 
     m = maske.astype(np.uint8)
+
     firca = np.ones((boy, boy), np.uint8)
 
+    # Küçük gürültüleri temizle
     m = cv2.morphologyEx(
         m,
         cv2.MORPH_OPEN,
         firca
     )
+
+    # Maskenin kenarlarını genişlet
+    m = cv2.dilate(m, firca, iterations=1)
+
+    return m.astype(bool)
 
 
 def pelerin(
@@ -196,5 +215,11 @@ def pelerin(
     maske: np.ndarray
 ) -> np.ndarray:
 
-    # ADIM 4'te tamamlanacak.
-    raise NotImplementedError
+    # Seçilen renkli bölgeleri arka planla değiştir
+    sonuc = np.where(
+        maske[:, :, None],
+        arka_plan,
+        kare
+    )
+
+    return sonuc.astype(np.uint8)
