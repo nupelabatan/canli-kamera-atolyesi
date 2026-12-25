@@ -206,7 +206,7 @@ KAYNAK = 0
 KAYNAK = "ornek/oda.mp4"
 ```
 
-Fiziksel kamera testi henüz gerçekleştirilmemiştir.
+
 
 ## 🎯 Kazanımlar
 
@@ -227,6 +227,3 @@ Yazılım Mühendisliği
 
 GitHub: [nupelabatan](https://github.com/nupelabatan)
 
----
-
-Bu proje, Canlı Kamera Atölyesi kapsamında eğitim amacıyla geliştirilmiştir.
